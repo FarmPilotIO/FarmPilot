@@ -136,7 +136,7 @@ const server = http.createServer(async (req,res) => {
       await sql`update camera_pairings set status='connected' where id=${pairing.id}`;
       return json(res,202,{status:"received"});
     }
-    if (req.url === "/api/live/camera/latest" && req.method === "GET") {
+    if (req.url?.startsWith("/api/live/camera/latest") && req.method === "GET") {
       const [frame]=await sql`select f.content,f.captured_at from camera_frames f join camera_pairings p on p.id=f.pairing_id where p.tenant_id=${tenantId} order by f.captured_at desc limit 1`;
       if(!frame) return json(res,404,{error:"No camera frame received"});
       res.writeHead(200,{"content-type":"image/jpeg","cache-control":"no-store","x-captured-at":frame.captured_at.toISOString()}); return res.end(frame.content);
