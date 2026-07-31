@@ -1,11 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import LiveOperations from "./live-operations";
 
 const Icon = ({ children }: { children: React.ReactNode }) => <span className="icon">{children}</span>;
 
 const nav = [
-  ["overview", "⌂", "Overview"], ["devices", "◉", "Devices"], ["automations", "⌁", "Automations"],
+  ["overview", "●", "Live trial"], ["devices", "◉", "Devices"], ["automations", "⌁", "Automations"],
   ["hardware", "⬡", "Hardware designer"], ["widgets", "▦", "Widget studio"], ["library", "▤", "Device library"],
   ["connect", "＋", "Connect hardware"], ["camera", "◫", "Cameras"], ["shop", "▣", "Shop"],
 ];
@@ -28,7 +29,7 @@ function Sidebar({ active, setActive }: { active: string; setActive: (v:string)=
 
 function Header({ title }: { title:string }) { return <header className="topbar"><div><small>MCKENZIE ACRES</small><h1>{title}</h1></div><div className="top-actions"><button className="weather">☀ <span>24°C</span> Clear</button><button className="round">⌕</button><button className="round">♢<i/></button><button className="avatar">JM</button></div></header> }
 
-function Overview({ go }: { go:(v:string)=>void }) {
+function MockOverview({ go }: { go:(v:string)=>void }) {
   const [pump, setPump] = useState(true);
   return <><Header title="Good morning, Jack"/><main className="content">
     <section className="welcome"><div><span className="eyebrow">FRIDAY, 31 JULY</span><h2>Your farm is running smoothly.</h2><p>One automation is active. All critical systems are online.</p></div><button className="primary" onClick={()=>go("automations")}>＋ Create automation</button></section>
@@ -39,6 +40,8 @@ function Overview({ go }: { go:(v:string)=>void }) {
     <section className="automation-strip"><div className="auto-icon">⌁</div><div><small>RUNNING AUTOMATION</small><h3>Keep house tank full</h3><p>Started 4 minutes ago</p></div><div className="logic"><span>IF</span><strong>House tank</strong><b>is below</b><strong>40%</strong><em>→</em><span>THEN</span><strong>Start Pump 1</strong><b>until</b><strong>95%</strong></div><button onClick={()=>go("automations")}>Open automation →</button></section>
   </main></>
 }
+
+function Overview({ go: _go }: { go:(v:string)=>void }) { return <LiveOperations/> }
 
 function Automations() { const [deployed,setDeployed]=useState(false); const [template,setTemplate]=useState(false); return <><Header title="Automation builder"/><main className="content builder-page"><div className="template-bar"><div><small>START FASTER</small><strong>{template?"Tank refill template applied":"Use a proven farm automation"}</strong></div>{["Tank refill","Frost alert","Irrigation schedule","Pump protection"].map(x=><button key={x} onClick={()=>setTemplate(true)}>{x}</button>)}<button className="browse">Browse 24 templates →</button></div><div className="builder-top"><div><span className="back">←</span><div><small>AUTOMATION</small><h2>Keep house tank full <i>{deployed?"Live":"Draft"}</i></h2></div></div><div><button className="secondary">▶ Simulate with live data</button><button className="primary" onClick={()=>setDeployed(true)}>{deployed?"✓ Live on gateway":"Review & deploy"}</button></div></div><div className="builder"><aside className="blocks"><small>COMPATIBLE BLOCKS · 48</small><label>⌕ Search devices, sensors & actions</label><div className="block-source"><button className="active">All</button><button>FarmPilot</button><button>BYO</button></div><h4>TRIGGERS</h4>{["Sensor value","Time & schedule","Weather condition","Device state","Geofence event"].map((x,i)=><button key={x}><Icon>{["◒","◷","☀","⬡","◎"][i]}</Icon><span><strong>{x}</strong><small>{["12 compatible sensors","Local or recurring","Live forecast or sensor","Online, fault or running","Vehicle enters or leaves"][i]}</small></span><b>⠿</b></button>)}<h4>LOGIC & ACTIONS</h4>{["Control device","And / Or condition","Send alert","Wait / delay","Set fail-safe"].map((x,i)=><button key={x}><Icon>{["⌁","⑂","♢","◷","⚠"][i]}</Icon><span><strong>{x}</strong><small>{["9 compatible controllers","Add decision logic","SMS, push or email","Pause before next step","Safe state on failure"][i]}</small></span><b>⠿</b></button>)}</aside><section className="canvas"><div className="zoom">−　100%　＋　⌗</div><div className="flow"><div className="flow-card trigger"><small>WHEN · LIVE SENSOR <b>⋮</b></small><h3><Icon>◒</Icon> House tank level</h3><label>Reading from <button>House Tank · FP Level-01⌄</button></label><div className="inline"><label>Condition <button>Falls below⌄</button></label><label>Value <button>40 %</button></label></div><p className="live-value"><i/> Live now: 38% · received 18 sec ago</p></div><div className="connector"><i/><span>AND</span><i/></div><div className="flow-card condition"><small>ONLY CONTINUE IF <b>⋮</b></small><h3><Icon>⑂</Icon> Safety conditions</h3><p>South bore pressure is above <strong>250 kPa</strong></p><p>Pump 1 has no active fault</p></div><div className="connector"><i/><span>THEN</span><i/></div><div className="flow-card action"><small>CONTROL · BYO MODBUS DEVICE <b>⋮</b></small><h3><Icon>⌁</Icon> Start Pump 1</h3><label>Command <button>Start at 1,420 RPM⌄</button></label><p className="live-value"><i/> Device online · manual override available</p></div><div className="connector short"><i/><button>＋</button></div><div className="flow-card finish"><small>STOP WHEN</small><p>House tank reaches <strong>95%</strong>, runtime reaches <strong>45 min</strong>, or any safety condition fails.</p></div></div></section><aside className="inspector"><small>DEPLOYMENT & SAFETY</small><h3>Automation details</h3><label>Name<input value="Keep house tank full" readOnly/></label><label>Runs on<select><option>Farm gateway · works offline</option></select></label><label>Manual override<div className="mode"><button className="selected">Allowed</button><button>Locked</button></div></label><label>After override<select><option>Resume after 30 minutes</option></select></label><label>Connection loss<select><option>Stop pump safely</option></select></label><div className="safety"><strong>✓ Safety check passed</strong><p>Logic runs locally if internet is lost. Every command and override is recorded in the audit log.</p></div><button className="full">View generated code</button></aside></div></main></> }
 

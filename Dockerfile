@@ -13,6 +13,7 @@ RUN addgroup -S farmpilot && adduser -S -G farmpilot farmpilot
 COPY --from=build --chown=farmpilot:farmpilot /app/node_modules ./node_modules
 COPY --from=build --chown=farmpilot:farmpilot /app/dist ./dist
 COPY --from=build --chown=farmpilot:farmpilot /app/public ./public
+COPY --from=build --chown=farmpilot:farmpilot /app/services ./services
 COPY --from=build --chown=farmpilot:farmpilot /app/package.json ./package.json
 USER farmpilot
 EXPOSE 3000

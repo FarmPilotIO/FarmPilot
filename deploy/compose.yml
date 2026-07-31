@@ -47,6 +47,32 @@ services:
     read_only: true
     tmpfs: [/tmp]
 
+  control:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    image: farmpilot/platform:${FARMPILOT_VERSION:-local}
+    restart: unless-stopped
+    command: ["node", "services/control-service.mjs"]
+    environment:
+      NODE_ENV: production
+      PORT: 3100
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      MQTT_URL: mqtt://mosquitto:1883
+      MQTT_USERNAME: ${MQTT_USERNAME}
+      MQTT_PASSWORD: ${MQTT_PASSWORD}
+      TRIAL_MODE: ${TRIAL_MODE:-true}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mosquitto:
+        condition: service_started
+    expose: ["3100"]
+    networks: [backend]
+    security_opt: [no-new-privileges:true]
+    read_only: true
+    tmpfs: [/tmp]
+
   postgres:
     image: postgres:17-alpine
     restart: unless-stopped
