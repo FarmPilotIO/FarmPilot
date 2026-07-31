@@ -30,6 +30,8 @@ export default function CustomBuilder() {
   const [deployed, setDeployed] = useState(false);
   const [pairCode, setPairCode] = useState("");
   const [cameraFrame, setCameraFrame] = useState("");
+  const [lightOn, setLightOn] = useState(false);
+  const [lightStatus, setLightStatus] = useState("");
 
   useEffect(() => {
     if (document.querySelector("script[data-esp-web-tools]")) return;
@@ -70,6 +72,18 @@ export default function CustomBuilder() {
     });
     setPairCode((await response.json()).code);
   };
+  const controlLight = async (on: boolean) => {
+    setLightStatus("Sending to camera…");
+    const response = await fetch("/api/live/camera/control", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ on }),
+    });
+    if (response.ok) {
+      setLightOn(on);
+      setLightStatus("Command queued · device checks every 2 seconds");
+    } else setLightStatus("Camera is not connected");
+  };
 
   return (
     <>
@@ -96,6 +110,59 @@ export default function CustomBuilder() {
             </button>
           ))}
         </nav>
+        <section className="universal-demo panel">
+          <div>
+            <small>NO AI OR EXTERNAL API · DETERMINISTIC BUILDER</small>
+            <h2>
+              Connect to <b>Trial farm camera</b> and turn{" "}
+              <b>{lightOn ? "on" : "off"}</b> <b>Work light</b> connected to{" "}
+              <b>GPIO 4</b>
+            </h2>
+            <p>
+              FarmPilot knows GPIO 4 is the onboard flash LED from the device
+              profile. The same model supports named relays, analogue inputs,
+              I²C sensors, Modbus registers and LoRa capabilities.
+            </p>
+          </div>
+          <div className="sentence-fields">
+            <label>
+              DEVICE
+              <select>
+                <option>Trial farm camera · Online</option>
+              </select>
+            </label>
+            <label>
+              CAPABILITY
+              <select>
+                <option>Work light · Digital output</option>
+              </select>
+            </label>
+            <label>
+              PORT
+              <select>
+                <option>GPIO 4 · Profile verified</option>
+              </select>
+            </label>
+            <label>
+              ACTION
+              <div>
+                <button
+                  className={!lightOn ? "active" : ""}
+                  onClick={() => controlLight(false)}
+                >
+                  Off
+                </button>
+                <button
+                  className={lightOn ? "active" : ""}
+                  onClick={() => controlLight(true)}
+                >
+                  On
+                </button>
+              </div>
+            </label>
+            <span>{lightStatus || "Ready to test safely"}</span>
+          </div>
+        </section>
         {step === 0 && (
           <section className="build-stage panel">
             <small>STEP 1 · PLAIN LANGUAGE</small>

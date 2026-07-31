@@ -1,6 +1,6 @@
 {
   "name": "FarmPilot ESP32-CAM",
-  "version": "0.1.0-trial",
+  "version": "0.2.0-trial",
   "home_assistant_domain": "",
   "new_install_prompt_erase": true,
   "builds": [

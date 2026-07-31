@@ -26,6 +26,7 @@
 Preferences preferences;
 String pairingCode;
 unsigned long lastUpload = 0;
+unsigned long lastCommandCheck = 0;
 
 bool startCamera() {
   camera_config_t config{};
@@ -57,6 +58,24 @@ void uploadFrame() {
   esp_camera_fb_return(frame);
 }
 
+String jsonField(const String &json, const String &name) {
+  int start=json.indexOf("\""+name+"\":"); if(start<0) return ""; start+=name.length()+3;
+  while(start<(int)json.length()&&(json[start]==' '||json[start]=='\"')) start++;
+  int end=start; while(end<(int)json.length()&&json[end]!='\"'&&json[end]!=','&&json[end]!='}') end++;
+  return json.substring(start,end);
+}
+
+void pollCommand() {
+  WiFiClientSecure secure; secure.setInsecure(); HTTPClient http;
+  String base="https://150.107.74.239/api/live/camera/";
+  if(!http.begin(secure,base+"command?code="+pairingCode)) return;
+  int status=http.GET(); String response=http.getString(); http.end();
+  if(status!=200||response.indexOf("\"id\"")<0) return;
+  String id=jsonField(response,"id"); String pin=jsonField(response,"pin"); String on=jsonField(response,"on");
+  if(pin=="4") { digitalWrite(4,on=="true"?HIGH:LOW); Serial.printf("Work light: %s\n",on=="true"?"ON":"OFF"); }
+  if(http.begin(secure,base+"ack?code="+pairingCode)) { http.addHeader("Content-Type","application/json"); http.POST("{\"id\":\""+id+"\"}"); http.end(); }
+}
+
 void setup() {
   Serial.begin(115200);
   preferences.begin("farmpilot", false);
@@ -69,10 +88,12 @@ void setup() {
   pairingCode = pairing.getValue();
   preferences.putString("pairing", pairingCode);
   if (!startCamera()) { Serial.println("Camera initialization failed"); delay(3000); ESP.restart(); }
+  pinMode(4,OUTPUT); digitalWrite(4,LOW);
   uploadFrame();
 }
 
 void loop() {
   if (WiFi.status() == WL_CONNECTED && millis() - lastUpload >= 15000) { lastUpload = millis(); uploadFrame(); }
+  if (WiFi.status() == WL_CONNECTED && millis() - lastCommandCheck >= 2000) { lastCommandCheck = millis(); pollCommand(); }
   delay(100);
 }
