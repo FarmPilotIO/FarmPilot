@@ -338,6 +338,29 @@
 .flash-button {
   margin-top: 12px;
 }
+.firmware-release {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: #eef5eb;
+  border: 1px solid #d4e3d1;
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 10px;
+}
+.firmware-release span {
+  font-size: 8px;
+  color: var(--green);
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+.firmware-release strong {
+  font-size: 13px;
+}
+.firmware-release small {
+  color: var(--muted);
+  font-size: 10px;
+}
 .flash-button esp-web-install-button {
   display: block;
 }

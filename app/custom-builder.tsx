@@ -368,9 +368,14 @@ export default function CustomBuilder() {
               </div>
             )}
             <div className="flash-button">
-              <esp-web-install-button manifest="/firmware/esp32cam/manifest.json">
+              <div className="firmware-release">
+                <span>AVAILABLE FIRMWARE</span>
+                <strong>FarmPilot ESP32-CAM 0.2.0-trial</strong>
+                <small>Adds remote GPIO 4 work-light control</small>
+              </div>
+              <esp-web-install-button manifest="/firmware/esp32cam/manifest-v0.2.0.json">
                 <button slot="activate" className="primary full">
-                  2 · Flash camera
+                  2 · Install/update to 0.2.0-trial
                 </button>
                 <span slot="unsupported">
                   Web flashing requires desktop Chrome or Edge.
