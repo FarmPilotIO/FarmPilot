@@ -38,4 +38,5 @@ tar -C "${SOURCE_ROOT}" \
   -cf - . | tar -C "${APP_DIR}/app" -xf -
 
 docker compose --project-directory "${DEPLOY_DIR}" --env-file "${DEPLOY_DIR}/.env" -f "${DEPLOY_DIR}/compose.yml" up -d --build --remove-orphans
+docker compose --project-directory "${DEPLOY_DIR}" --env-file "${DEPLOY_DIR}/.env" -f "${DEPLOY_DIR}/compose.yml" restart caddy
 echo "FarmPilot upgrade complete."
