@@ -3,6 +3,7 @@
 import { useState } from "react";
 import LiveOperations from "./live-operations";
 import CustomBuilder from "./custom-builder";
+import RealCameras from "./real-cameras";
 
 const Icon = ({ children }: { children: React.ReactNode }) => (
   <span className="icon">{children}</span>
@@ -512,7 +513,9 @@ function Automations() {
   );
 }
 
-function Hardware() { return <CustomBuilder />; }
+function Hardware() {
+  return <CustomBuilder />;
+}
 
 function LegacyHardware() {
   return (
@@ -1498,25 +1501,7 @@ export default function Home() {
         ) : active === "camera" ? (
           <>
             <Header title="Cameras" />
-            <main className="content">
-              <div className="camera-grid">
-                {["Cattle yards", "Workshop", "North gate"].map((x, i) => (
-                  <article className="camera-card" key={x}>
-                    <div className={`feed f${i}`}>
-                      <span>● LIVE</span>
-                      <b>{i === 0 ? "14:32:08" : "14:32:0" + (8 - i)}</b>
-                      <div className="farm-shape">♧　♧</div>
-                    </div>
-                    <h3>{x}</h3>
-                    <p>
-                      <i className="online" /> Online ·{" "}
-                      {i === 1 ? "Mains" : "Battery 87%"}
-                    </p>
-                    <button>Open live feed →</button>
-                  </article>
-                ))}
-              </div>
-            </main>
+            <RealCameras />
           </>
         ) : (
           <>

@@ -341,3 +341,87 @@
     margin-top: 20px;
   }
 }
+.real-camera-grid {
+  display: grid;
+  grid-template-columns: minmax(520px, 2fr) minmax(260px, 1fr);
+  gap: 16px;
+}
+.real-camera {
+  padding: 12px;
+}
+.real-feed {
+  position: relative;
+  aspect-ratio: 4/3;
+  background: #111;
+  border-radius: 11px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+.real-feed img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.camera-loading {
+  color: #fff;
+}
+.live-label {
+  position: absolute;
+  z-index: 2;
+  top: 12px;
+  left: 12px;
+  background: #b94b3e;
+  color: #fff;
+  border-radius: 6px;
+  padding: 6px 8px;
+  font-size: 9px;
+  font-weight: 800;
+}
+.camera-details {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 6px 4px;
+}
+.camera-details small {
+  color: var(--green);
+  font-weight: 800;
+}
+.camera-details h3 {
+  margin: 5px 0;
+}
+.camera-details p {
+  margin: 0;
+  color: var(--muted);
+}
+.camera-health > small {
+  color: var(--green);
+  font-size: 9px;
+  letter-spacing: 1.2px;
+  font-weight: 800;
+}
+.camera-health > div {
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  padding: 13px 0;
+}
+.camera-health span {
+  font-size: 9px;
+  color: var(--muted);
+}
+.camera-health strong {
+  font-size: 11px;
+}
+.camera-health p {
+  color: var(--muted);
+  line-height: 1.6;
+}
+@media (max-width: 850px) {
+  .real-camera-grid {
+    grid-template-columns: 1fr;
+  }
+}
