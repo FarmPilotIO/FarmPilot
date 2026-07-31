@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import "./widgets.css";
+import "./enhancements.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://farmpilot.io"),
