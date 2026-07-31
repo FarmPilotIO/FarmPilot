@@ -129,7 +129,7 @@ const server = http.createServer(async (req,res) => {
     }
     if (req.url?.startsWith("/api/live/camera/frame") && req.method === "POST") {
       const url=new URL(req.url,"http://control"); const code=url.searchParams.get("code");
-      const [pairing]=await sql`select id from camera_pairings where code=${code||''} and expires_at>now()`;
+      const [pairing]=await sql`select id from camera_pairings where code=${code||''} and (expires_at>now() or status='connected')`;
       if(!pairing) return json(res,401,{error:"Invalid or expired pairing code"});
       const frame=await bytes(req); if(!frame.length) return json(res,400,{error:"Empty frame"});
       await sql`insert into camera_frames (pairing_id,content,device_id,captured_at) values (${pairing.id},${frame},${String(req.headers['x-farmpilot-device']||'esp32-cam')},now()) on conflict (pairing_id) do update set content=excluded.content,device_id=excluded.device_id,captured_at=now()`;
