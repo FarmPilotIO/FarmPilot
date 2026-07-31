@@ -31,6 +31,9 @@ async function init() {
   await sql`create table if not exists telemetry (id bigserial primary key, tenant_id uuid not null, device_id uuid not null, payload jsonb not null, recorded_at timestamptz not null default now())`;
   await sql`create table if not exists commands (id uuid primary key, tenant_id uuid not null, device_id uuid not null, command text not null, payload jsonb not null, status text not null, source text not null, created_at timestamptz not null default now(), acknowledged_at timestamptz)`;
   await sql`create table if not exists audit_events (id bigserial primary key, tenant_id uuid not null, event_type text not null, message text not null, metadata jsonb not null default '{}'::jsonb, created_at timestamptz not null default now())`;
+  await sql`create table if not exists build_projects (id uuid primary key, tenant_id uuid not null, name text not null, definition jsonb not null, status text not null, deployed_at timestamptz, created_at timestamptz not null default now())`;
+  await sql`create table if not exists camera_pairings (id uuid primary key, tenant_id uuid not null, code text not null unique, status text not null, expires_at timestamptz not null, created_at timestamptz not null default now())`;
+  await sql`create table if not exists camera_frames (pairing_id uuid primary key references camera_pairings(id), content bytea not null, device_id text, captured_at timestamptz not null default now())`;
   await sql`insert into tenants (id,name) values (${tenantId},'McKenzie Acres') on conflict (id) do nothing`;
   await sql`insert into gateways (id,tenant_id,name,serial,status,last_seen) values (${gatewayId},${tenantId},'Farm Gateway','FP-GW-DEMO-001','online',now()) on conflict (id) do update set status='online',last_seen=now()`;
   await sql`insert into devices (id,tenant_id,gateway_id,name,kind,source,protocol,state,last_seen) values (${tankId},${tenantId},${gatewayId},'House tank','tank_level','FarmPilot','LoRa',${sql.json({level:tankLevel})},now()),(${pumpId},${tenantId},${gatewayId},'Pump 1','pump_controller','BYO','Modbus via gateway',${sql.json({running:pumpRunning,rpm})},now()) on conflict (id) do nothing`;
@@ -79,6 +82,7 @@ function json(res, status, body) {
   res.end(JSON.stringify(body));
 }
 async function body(req) { const chunks=[]; for await (const chunk of req) chunks.push(chunk); return JSON.parse(Buffer.concat(chunks).toString() || "{}"); }
+async function bytes(req, limit=500000) { const chunks=[]; let size=0; for await (const chunk of req) { size+=chunk.length; if(size>limit) throw new Error("Frame too large"); chunks.push(chunk); } return Buffer.concat(chunks); }
 
 const server = http.createServer(async (req,res) => {
   try {
@@ -110,6 +114,32 @@ const server = http.createServer(async (req,res) => {
       await sql`update gateways set registration_code=${code} where id=${gatewayId}`;
       await sql`insert into audit_events (tenant_id,event_type,message,metadata) values (${tenantId},'gateway_registration','Gateway registration code issued',${sql.json({code})})`;
       return json(res,201,{code,expiresIn:600});
+    }
+    if (req.url === "/api/live/project" && req.method === "POST") {
+      const input=await body(req); const id=randomUUID();
+      await sql`insert into build_projects (id,tenant_id,name,definition,status,deployed_at) values (${id},${tenantId},${String(input.name||'Custom farm tool')},${sql.json(input)},'deployed',now())`;
+      await sql`insert into audit_events (tenant_id,event_type,message,metadata) values (${tenantId},'project_deployed',${`${String(input.name||'Custom farm tool')} deployed`},${sql.json({projectId:id,parts:input.parts||[]})})`;
+      return json(res,201,{id,status:"deployed"});
+    }
+    if (req.url === "/api/live/camera/register" && req.method === "POST") {
+      const id=randomUUID(); const code=`CAM-${Math.random().toString(36).slice(2,8).toUpperCase()}`;
+      await sql`insert into camera_pairings (id,tenant_id,code,status,expires_at) values (${id},${tenantId},${code},'pending',now()+interval '30 minutes')`;
+      await sql`insert into audit_events (tenant_id,event_type,message,metadata) values (${tenantId},'camera_pairing','ESP32-CAM pairing code issued',${sql.json({pairingId:id})})`;
+      return json(res,201,{code,expiresIn:1800,profile:"ai-thinker-ov2640"});
+    }
+    if (req.url?.startsWith("/api/live/camera/frame") && req.method === "POST") {
+      const url=new URL(req.url,"http://control"); const code=url.searchParams.get("code");
+      const [pairing]=await sql`select id from camera_pairings where code=${code||''} and expires_at>now()`;
+      if(!pairing) return json(res,401,{error:"Invalid or expired pairing code"});
+      const frame=await bytes(req); if(!frame.length) return json(res,400,{error:"Empty frame"});
+      await sql`insert into camera_frames (pairing_id,content,device_id,captured_at) values (${pairing.id},${frame},${String(req.headers['x-farmpilot-device']||'esp32-cam')},now()) on conflict (pairing_id) do update set content=excluded.content,device_id=excluded.device_id,captured_at=now()`;
+      await sql`update camera_pairings set status='connected' where id=${pairing.id}`;
+      return json(res,202,{status:"received"});
+    }
+    if (req.url === "/api/live/camera/latest" && req.method === "GET") {
+      const [frame]=await sql`select f.content,f.captured_at from camera_frames f join camera_pairings p on p.id=f.pairing_id where p.tenant_id=${tenantId} order by f.captured_at desc limit 1`;
+      if(!frame) return json(res,404,{error:"No camera frame received"});
+      res.writeHead(200,{"content-type":"image/jpeg","cache-control":"no-store","x-captured-at":frame.captured_at.toISOString()}); return res.end(frame.content);
     }
     return json(res,404,{error:"Not found"});
   } catch (error) { console.error(error); return json(res,500,{error:"FarmPilot control service error"}); }
