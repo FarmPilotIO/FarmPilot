@@ -1,0 +1,10 @@
+.git
+.npm-cache
+.vinext
+dist
+node_modules
+outputs
+work
+*.log
+.env*
+deploy/runtime

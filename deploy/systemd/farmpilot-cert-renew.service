@@ -1,0 +1,9 @@
+[Unit]
+Description=Renew the FarmPilot IP-address TLS certificate
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/farmpilot-renew-certificate
+WorkingDirectory=__APP_DIR__/app/deploy

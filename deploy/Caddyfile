@@ -1,0 +1,27 @@
+{
+  admin off
+  auto_https off
+}
+
+http://{$PUBLIC_IP} {
+  handle /.well-known/acme-challenge/* {
+    root * /srv/acme
+    file_server
+  }
+  handle {
+    redir https://{$PUBLIC_IP}{uri} permanent
+  }
+}
+
+https://{$PUBLIC_IP} {
+  tls /etc/letsencrypt/live/{$PUBLIC_IP}/fullchain.pem /etc/letsencrypt/live/{$PUBLIC_IP}/privkey.pem
+  encode zstd gzip
+  header {
+    Strict-Transport-Security "max-age=31536000"
+    X-Content-Type-Options "nosniff"
+    X-Frame-Options "SAMEORIGIN"
+    Referrer-Policy "strict-origin-when-cross-origin"
+    -Server
+  }
+  reverse_proxy platform:3000
+}
